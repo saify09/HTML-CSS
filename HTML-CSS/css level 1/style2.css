@@ -1,0 +1,152 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+html, body{
+    height: 100%;
+    width: 100%;
+}                      /* above code should be same as I wrote here. */
+h1{ display: flex;
+    align-items: center;      /* vertical center */
+    justify-content: center;
+    font-size: 50px;
+    font-family: Arial;
+    font-weight: 1000;
+}
+
+
+/* Header Styling */
+.header {
+    display: flex;
+    align-items: center; /* Vertical center */
+    justify-content: space-between; /* Text left, image right */
+    background-color: rgb(58, 56, 56);
+    padding: 20px;
+    color: whitesmoke;
+}
+
+
+.header-text{
+    display: flex;
+    flex-direction: column;
+}
+
+
+.a{
+    font-size: 80px;
+    background: linear-gradient(
+    270deg,
+        #ff0000,
+        #ff7300,
+        #fffb00,
+        #48ff00,
+        #00ffd5,
+        #002bff,
+        #7a00ff,
+        #ff00ab,
+        #ff0000
+    );
+    background-size: 1800% 1800%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color:transparent;
+    animation: infinite gradientMove 8s ease;
+}
+
+/* Keyframes for smooth looping */
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+
+
+.header img {
+    width: 150px;
+    height: auto;
+    border-radius: 15px;
+}
+
+#box2 {
+    height: 328%;
+    width: 100%;
+    float: left;
+    background-color: #222;
+    padding: 05px;
+    
+}
+.first {
+    font-size: 30px;
+    font-style: italic;
+    font-weight: bold;
+    padding-left: 10px;
+    color: yellow;
+    
+}
+.second {
+    font-size: 20px;
+    font-style: oblique;
+    font-weight: normal;
+    margin-top: 10px;
+    list-style-type: disc;       /* Normal filled bullets */
+    padding-left: 50px;          /* Space for bullets */
+    margin: 0;
+    padding-right: 10px;       /* Right padding for text */
+    color: whitesmoke;
+}
+
+.second li {
+    margin-bottom: 5px;          /* Space between list items */
+    line-height: 1.5;
+}
+
+.third {
+    font-size: 20px;
+    font-style: inherit;
+    font-weight: bold;
+    color: red;
+    
+}
+
+.fourth {
+    font-size: 20px;
+    font-style: oblique;
+    font-weight: bold;
+    color: blue;
+}
+
+.fifth a{
+    color: blue;
+}
+
+.contact-me {
+    background-color: #131313;
+    color: whitesmoke;
+    padding: 20px;
+    width: 100%;
+    margin: 0px auto; /* center the column */
+    text-align: center;
+}
+
+.contact-me a {
+    color: aqua;
+    text-decoration: none;
+    
+}
+
+.contact-me a:hover {
+    text-decoration: underline;
+    
+}
+
+
+.footer {
+    background-color: rgb(1, 8, 10);
+    color: whitesmoke;
+    text-align: center;
+    padding: 10px;
+    bottom: 0;
+    width: 100%;
+}
+

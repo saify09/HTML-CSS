@@ -1,0 +1,143 @@
+/* General Page Styling */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #eef4f7;
+  margin: 0;
+  padding: 30px;
+}
+
+/* Centered and Styled Form */
+form {
+  background: white;
+  max-width: 600px;
+  margin: auto;
+  padding: 25px 30px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Heading */
+h2 {
+  text-align: center;
+  color: #004a70;
+  margin-bottom: 20px;
+}
+
+/* Labels and Inputs */
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+  color: #333;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="tel"],
+input[type="color"],
+input[type="file"],
+select {
+  width: 100%;
+  padding: 8px 10px;
+  margin-top: 5px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  transition: border-color 0.3s ease;
+}
+
+input:focus,
+select:focus {
+  border-color: #0099cc;
+  outline: none;
+}
+
+/* Gender and Checkbox Layout */
+.gender-options {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.gender-options label {
+  flex: 1;
+  margin-right: 10px;
+  font-weight: normal;
+}
+
+/* Checkbox Label Inline */
+input[type="checkbox"] {
+  margin-right: 5px;
+}
+
+/* File input tweak */
+input[type="file"] {
+  border: none;
+}
+
+/* Button Area */
+.actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 25px;
+}
+
+.actions input {
+  width: 32%;
+  padding: 10px;
+  background-color: #0077b6;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.actions input:hover {
+  background-color: #005f8a;
+}
+
+/* Submitted Output */
+#output {
+  background: #ffffff;
+  max-width: 600px;
+  margin: 30px auto;
+  padding: 20px 25px;
+  border-radius: 10px;
+  border-left: 5px solid #00b894;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+}
+
+#output h2 {
+  color: #00796b;
+  text-align: center;
+}
+
+#output p {
+  font-size: 15px;
+  margin: 8px 0;
+}
+
+#output img {
+  margin-top: 10px;
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .gender-options {
+    flex-direction: column;
+  }
+  .gender-options label {
+    margin-bottom: 5px;
+  }
+  .actions {
+    flex-direction: column;
+  }
+  .actions input {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+}

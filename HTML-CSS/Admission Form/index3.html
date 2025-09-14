@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sabeel-ul-Irshad Madrasa - Admission Form</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <form id="admission-form">
+    <h2>Sabeel-ul-Irshad Madrasa<br>Admission Form</h2>
+
+    <label for="student-name">Student Name:</label>
+    <input type="text" id="student-name" name="student_name" required>
+
+    <label for="father-name">Father's Name:</label>
+    <input type="text" id="father-name" name="father_name" required>
+
+    <label for="dob">Date of Birth:</label>
+    <input type="date" id="dob" name="dob" required>
+
+    <label for="email">Email (Optional):</label>
+    <input type="email" id="email" name="email">
+
+    <label for="contact">Contact Number:</label>
+    <input type="tel" id="contact" name="contact" required>
+
+    <label for="address">Home Address:</label>
+    <input type="text" id="address" name="address" required>
+
+    <label>Gender:</label>
+    <div class="gender-options">
+      <label><input type="radio" name="gender" value="Male" required> Male</label>
+      <label><input type="radio" name="gender" value="Female"> Female</label>
+      <label><input type="radio" name="gender" value="Other"> Other</label>
+    </div>
+
+    <label><input type="checkbox" id="age-confirm" name="age_confirm"> I confirm that I am 5 years old or above</label>
+
+    <label for="class">Admission Class:</label>
+    <select id="class" name="class" required>
+      <option value="">-- Select Class --</option>
+      <option value="1">Class 1</option>
+      <option value="2">Class 2</option>
+      <option value="3">Class 3</option>
+      <option value="4">Class 4</option>
+      <option value="5">Class 5</option>
+    </select>
+
+    <label for="color">Favorite Color (Optional):</label>
+    <input type="color" id="color" name="color">
+
+    <label for="file">Upload Student Photo:</label>
+    <input type="file" id="file" name="student_photo" accept="image/*">
+
+    <div class="actions">
+      <input type="submit" value="Submit">
+      <input type="reset" value="Reset">
+      <input type="button" value="Back" onclick="history.back()">
+    </div>
+  </form>
+
+  <!-- Display Submitted Data -->
+  <div id="output" style="display: none;">
+    <h2>Submitted Information</h2>
+    <div class="info">
+      <p><strong>Student Name:</strong> <span id="o-student-name"></span></p>
+      <p><strong>Father's Name:</strong> <span id="o-father-name"></span></p>
+      <p><strong>Date of Birth:</strong> <span id="o-dob"></span></p>
+      <p><strong>Email:</strong> <span id="o-email"></span></p>
+      <p><strong>Contact Number:</strong> <span id="o-contact"></span></p>
+      <p><strong>Address:</strong> <span id="o-address"></span></p>
+      <p><strong>Gender:</strong> <span id="o-gender"></span></p>
+      <p><strong>Age Confirmed:</strong> <span id="o-age-confirm"></span></p>
+      <p><strong>Class:</strong> <span id="o-class"></span></p>
+      <p><strong>Favorite Color:</strong> <span id="o-color-box" style="display:inline-block; width:20px; height:20px; vertical-align:middle;"></span></p>
+      <p><strong>Student Photo:</strong><br><img id="o-photo" src="" alt="Student Photo" style="max-width:150px; border-radius:8px; border:1px solid #ccc;"></p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('admission-form');
+    const output = document.getElementById('output');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const getValue = id => document.getElementById(id).value;
+      const gender = document.querySelector('input[name="gender"]:checked')?.value || "N/A";
+      const ageConfirmed = document.getElementById('age-confirm').checked ? "Yes" : "No";
+
+      document.getElementById("o-student-name").textContent = getValue("student-name");
+      document.getElementById("o-father-name").textContent = getValue("father-name");
+      document.getElementById("o-dob").textContent = getValue("dob");
+      document.getElementById("o-email").textContent = getValue("email");
+      document.getElementById("o-contact").textContent = getValue("contact");
+      document.getElementById("o-address").textContent = getValue("address");
+      document.getElementById("o-gender").textContent = gender;
+      document.getElementById("o-age-confirm").textContent = ageConfirmed;
+      document.getElementById("o-class").textContent = getValue("class");
+      document.getElementById("o-color-box").style.backgroundColor = getValue("color");
+
+      // Photo preview
+      const file = document.getElementById('file').files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (event) {
+          document.getElementById('o-photo').src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      output.style.display = "block";
+      window.scrollTo({ top: output.offsetTop, behavior: 'smooth' });
+    });
+  </script>
+
+</body>
+</html>

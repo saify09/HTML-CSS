@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Performance Dashboard Extended</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: white;
+      color: black;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    body.dark {
+      background-color: #121212;
+      color: #eee;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 1em;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+      cursor: pointer;
+      background-color: inherit;
+      color: inherit;
+    }
+    th:hover {
+      background-color: #eee;
+      color: #000;
+    }
+    body.dark th:hover {
+      background-color: #333;
+      color: #fff;
+    }
+    input, select, button {
+      margin: 0 5px 10px 0;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      border: 1px solid #333;
+      padding: 20px;
+      z-index: 1000;
+      max-width: 400px;
+      box-shadow: 0 0 10px #00000077;
+      color: black;
+    }
+    body.dark .modal {
+      background: #222;
+      border-color: #888;
+      color: #eee;
+    }
+    .modal.active { display: block; }
+    .modal-header {
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .modal-close {
+      float: right;
+      cursor: pointer;
+      color: red;
+      font-weight: bold;
+    }
+    .overlay {
+      display: none;
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 999;
+    }
+    .overlay.active { display: block; }
+    #charts {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    canvas {
+      background: #f5f5f5;
+      border: 1px solid #ccc;
+      max-width: 45%;
+      margin-bottom: 20px;
+    }
+    body.dark canvas {
+      background: #1e1e1e;
+      border-color: #555;
+    }
+    #darkModeToggle {
+      margin-bottom: 20px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Student Performance Dashboard (1000 students)</h1>
+
+<button id="darkModeToggle">Toggle Dark Mode</button><br/>
+
+<label>
+  Search (Name or Roll):
+  <input type="text" id="filterInput" placeholder="Search..." />
+</label>
+
+<label>
+  Math >= <input type="range" id="mathRange" min="0" max="100" value="0" /> <span id="mathMinVal">0</span>
+</label>
+<label>
+  Science >= <input type="range" id="scienceRange" min="0" max="100" value="0" /> <span id="scienceMinVal">0</span>
+</label>
+<label>
+  English >= <input type="range" id="englishRange" min="0" max="100" value="0" /> <span id="englishMinVal">0</span>
+</label>
+
+<button id="exportCSVBtn">Export Filtered Data to CSV</button>
+
+<div id="charts">
+  <canvas id="avgScoresChart"></canvas>
+  <canvas id="passFailChart"></canvas>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th data-key="roll">Roll No</th>
+      <th data-key="name">Name</th>
+      <th data-key="fatherName">Father Name</th>
+      <th data-key="gender">Gender</th>
+      <th data-key="class">Class</th>
+      <th data-key="math">Math</th>
+      <th data-key="science">Science</th>
+      <th data-key="english">English</th>
+      <th data-key="average">Average %</th>
+      <th data-key="remarks">Remarks</th>
+      <th data-key="result">Result</th>
+    </tr>
+  </thead>
+  <tbody id="studentTableBody"></tbody>
+</table>
+
+<!-- Modal -->
+<div id="detailModal" class="modal">
+  <span id="modalCloseBtn" class="modal-close">✖</span>
+  <div class="modal-header">Student Details</div>
+  <div><strong>Roll No:</strong> <span id="modalRoll"></span></div>
+  <div><strong>Name:</strong> <span id="modalStudentName"></span></div>
+  <div><strong>Father Name:</strong> <span id="modalFatherName"></span></div>
+  <div><strong>Gender:</strong> <span id="modalGender"></span></div>
+  <div><strong>Class:</strong> <span id="modalClass"></span></div>
+  <div><strong>Math:</strong> <span id="modalMath"></span></div>
+  <div><strong>Science:</strong> <span id="modalScience"></span></div>
+  <div><strong>English:</strong> <span id="modalEnglish"></span></div>
+  <div><strong>Average %:</strong> <span id="modalAvg"></span></div>
+  <div><strong>Remarks:</strong> <span id="modalRemarks"></span></div>
+</div>
+<div id="modalOverlay" class="overlay"></div>
+
+<script>
+  // Generate 1000 sample students
+  function generateRandomStudents(count = 1000) {
+    const firstNames = ["John", "Jane", "Michael", "Emily", "Robert", "Jessica", "David", "Sophia", "William", "Olivia", "James", "Isabella"];
+    const lastNames = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez"];
+    const fatherFirstNames = ["Mark", "Paul", "Steven", "Andrew", "Kevin", "Thomas", "Brian", "Edward"];
+    const genders = ["Male", "Female"];
+    const classes = ["6th", "7th", "8th", "9th", "10th"];
+
+    function randomChoice(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function randomScore() {
+      return Math.floor(Math.random() * 101); // 0-100
+    }
+
+    let students = [];
+    for(let i=1; i <= count; i++) {
+      const name = `${randomChoice(firstNames)} ${randomChoice(lastNames)}`;
+      const fatherName = `${randomChoice(fatherFirstNames)} ${randomChoice(lastNames)}`;
+      const gender = randomChoice(genders);
+      const cls = randomChoice(classes);
+      const math = randomScore();
+      const science = randomScore();
+      const english = randomScore();
+      const avg = (math + science + english) / 3;
+      let remarks;
+      if(avg >= 85) remarks = "Excellent";
+      else if(avg >= 70) remarks = "Good";
+      else if(avg >= 50) remarks = "Average";
+      else if(avg >= 35) remarks = "Needs Improvement";
+      else remarks = "Poor";
+
+      students.push({
+        roll: i,
+        name,
+        fatherName,
+        gender,
+        class: cls,
+        math,
+        science,
+        english,
+        remarks
+      });
+    }
+    return students;
+  }
+
+  const students = generateRandomStudents(1000);
+
+  const studentTableBody = document.getElementById('studentTableBody');
+  const filterInput = document.getElementById('filterInput');
+  const mathRange = document.getElementById('mathRange');
+  const scienceRange = document.getElementById('scienceRange');
+  const englishRange = document.getElementById('englishRange');
+  const mathMinVal = document.getElementById('mathMinVal');
+  const scienceMinVal = document.getElementById('scienceMinVal');
+  const englishMinVal = document.getElementById('englishMinVal');
+  const exportCSVBtn = document.getElementById('exportCSVBtn');
+
+  // Modal elements
+  const detailModal = document.getElementById('detailModal');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalCloseBtn = document.getElementById('modalCloseBtn');
+  const modalStudentName = document.getElementById('modalStudentName');
+  const modalRoll = document.getElementById('modalRoll');
+  const modalFatherName = document.getElementById('modalFatherName');
+  const modalGender = document.getElementById('modalGender');
+  const modalClass = document.getElementById('modalClass');
+  const modalMath = document.getElementById('modalMath');
+  const modalScience = document.getElementById('modalScience');
+  const modalEnglish = document.getElementById('modalEnglish');
+  const modalAvg = document.getElementById('modalAvg');
+  const modalRemarks = document.getElementById('modalRemarks');
+
+  let sortKey = 'roll';
+  let sortAsc = true;
+
+  let filteredStudents = [];
+
+  function calcAverage(s) {
+    return ((s.math + s.science + s.english) / 3);
+  }
+
+  function renderTable(data) {
+    studentTableBody.innerHTML = '';
+    data.forEach(s => {
+      const avg = calcAverage(s).toFixed(1);
+      const result = avg >= 35 ? "Pass" : "Fail";
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${s.roll}</td>
+        <td>${s.name}</td>
+        <td>${s.fatherName}</td>
+        <td>${s.gender}</td>
+        <td>${s.class}</td>
+        <td>${s.math}</td>
+        <td>${s.science}</td>
+        <td>${s.english}</td>
+        <td>${avg}</td>
+        <td>${s.remarks}</td>
+        <td>${result}</td>
+      `;
+      row.addEventListener('click', () => showModal(s));
+      studentTableBody.appendChild(row);
+    });
+  }
+
+  function filterStudents() {
+    const searchVal = filterInput.value.toLowerCase();
+    const mathMin = +mathRange.value;
+    const sciMin = +scienceRange.value;
+    const engMin = +englishRange.value;
+
+    mathMinVal.textContent = mathMin;
+    scienceMinVal.textContent = sciMin;
+    englishMinVal.textContent = engMin;
+
+    filteredStudents = students.filter(s => {
+      return (
+        (s.name.toLowerCase().includes(searchVal) ||
+        s.roll.toString().includes(searchVal)) &&
+        s.math >= mathMin &&
+        s.science >= sciMin &&
+        s.english >= engMin
+      );
+    });
+
+    filteredStudents = sortStudents(filteredStudents, sortKey, sortAsc);
+
+    renderTable(filteredStudents);
+    updateCharts(filteredStudents);
+  }
+
+  function sortStudents(arr, key, asc) {
+    return arr.slice().sort((a,b) => {
+      let v1 = a[key];
+      let v2 = b[key];
+      if(key === 'name' || key === 'fatherName' || key === 'gender' || key === 'class' || key === 'remarks') {
+        v1 = v1.toLowerCase();
+        v2 = v2.toLowerCase();
+      }
+      if(key === 'average') {
+        v1 = calcAverage(a);
+        v2 = calcAverage(b);
+      }
+      if(v1 < v2) return asc ? -1 : 1;
+      if(v1 > v2) return asc ? 1 : -1;
+      return 0;
+    });
+  }
+
+  // Table header sorting
+  document.querySelectorAll('th[data-key]').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.getAttribute('data-key');
+      if(sortKey === key) {
+        sortAsc = !sortAsc;
+      } else {
+        sortKey = key;
+        sortAsc = true;
+      }
+      filterStudents();
+    });
+  });
+
+  // Export CSV
+  exportCSVBtn.addEventListener('click', () => {
+    if(filteredStudents.length === 0) {
+      alert("No data to export!");
+      return;
+    }
+    let csv = 'Roll No,Name,Father Name,Gender,Class,Math,Science,English,Average %,Remarks,Result\n';
+    filteredStudents.forEach(s => {
+      const avg = calcAverage(s).toFixed(1);
+      const result = avg >= 35 ? "Pass" : "Fail";
+      csv += `${s.roll},"${s.name}","${s.fatherName}",${s.gender},${s.class},${s.math},${s.science},${s.english},${avg},${s.remarks},${result}\n`;
+    });
+    const blob = new Blob([csv], {type: 'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'student_data.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Modal functions
+  function showModal(student) {
+    modalRoll.textContent = student.roll;
+    modalStudentName.textContent = student.name;
+    modalFatherName.textContent = student.fatherName;
+    modalGender.textContent = student.gender;
+    modalClass.textContent = student.class;
+    modalMath.textContent = student.math;
+    modalScience.textContent = student.science;
+    modalEnglish.textContent = student.english;
+    modalAvg.textContent = calcAverage(student).toFixed(1);
+    modalRemarks.textContent = student.remarks;
+    detailModal.classList.add('active');
+    modalOverlay.classList.add('active');
+  }
+  function closeModal() {
+    detailModal.classList.remove('active');
+    modalOverlay.classList.remove('active');
+  }
+  modalCloseBtn.addEventListener('click', closeModal);
+  modalOverlay.addEventListener('click', closeModal);
+
+  // Filter inputs events
+  filterInput.addEventListener('input', filterStudents);
+  mathRange.addEventListener('input', filterStudents);
+  scienceRange.addEventListener('input', filterStudents);
+  englishRange.addEventListener('input', filterStudents);
+
+  // Dark mode toggle
+  const darkModeToggle = document.getElementById('darkModeToggle');
+  darkModeToggle.addEventListener('click', () => {
+    document.body.classList.toggle('dark');
+  });
+
+  // Charts
+  const avgScoresCtx = document.getElementById('avgScoresChart').getContext('2d');
+  const passFailCtx = document.getElementById('passFailChart').getContext('2d');
+  let avgScoresChart, passFailChart;
+
+  function updateCharts(data) {
+    const classes = [...new Set(data.map(s => s.class))].sort();
+    const avgMath = [], avgScience = [], avgEnglish = [];
+    const passCount = { pass: 0, fail: 0 };
+
+    classes.forEach(cls => {
+      const clsStudents = data.filter(s => s.class === cls);
+      avgMath.push(clsStudents.reduce((acc, s) => acc + s.math, 0) / clsStudents.length || 0);
+      avgScience.push(clsStudents.reduce((acc, s) => acc + s.science, 0) / clsStudents.length || 0);
+      avgEnglish.push(clsStudents.reduce((acc, s) => acc + s.english, 0) / clsStudents.length || 0);
+    });
+
+    data.forEach(s => {
+      const avg = calcAverage(s);
+      if(avg >= 35) passCount.pass++;
+      else passCount.fail++;
+    });
+
+    if(avgScoresChart) avgScoresChart.destroy();
+    if(passFailChart) passFailChart.destroy();
+
+    avgScoresChart = new Chart(avgScoresCtx, {
+      type: 'bar',
+      data: {
+        labels: classes,
+        datasets: [
+          {
+            label: 'Math',
+            data: avgMath,
+            backgroundColor: 'rgba(255, 99, 132, 0.7)'
+          },
+          {
+            label: 'Science',
+            data: avgScience,
+            backgroundColor: 'rgba(54, 162, 235, 0.7)'
+          },
+          {
+            label: 'English',
+            data: avgEnglish,
+            backgroundColor: 'rgba(255, 206, 86, 0.7)'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: { beginAtZero: true, max: 100 }
+        },
+        plugins: {
+          legend: { position: 'top' },
+          title: { display: true, text: 'Average Scores per Class' }
+        }
+      }
+    });
+
+    passFailChart = new Chart(passFailCtx, {
+      type: 'pie',
+      data: {
+        labels: ['Pass', 'Fail'],
+        datasets: [{
+          label: 'Pass/Fail Count',
+          data: [passCount.pass, passCount.fail],
+          backgroundColor: [
+            'rgba(75, 192, 192, 0.8)',
+            'rgba(255, 99, 132, 0.8)'
+          ]
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          title: { display: true, text: 'Pass vs Fail Distribution' }
+        }
+      }
+    });
+  }
+
+  // Initial rendering
+  filterStudents();
+</script>
+</body>
+</html>
